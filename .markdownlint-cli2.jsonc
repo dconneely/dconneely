@@ -1,0 +1,7 @@
+{
+  // A GitHub profile README is shown under the profile's own name, so it starts with a level 2
+  // heading rather than a top-level one.
+  "config": {
+    "MD041": false
+  }
+}

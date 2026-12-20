@@ -1,0 +1,45 @@
+# Run by prek. `prek install` sets up the pre-commit and commit-msg hooks; default_stages keeps the
+# rest out of commit-msg.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=no]
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  # The owner's shared hooks. format-markdown (Prettier) runs before lint-markdown
+  # (markdownlint-cli2), which can't fix long lines. lint-commit-msg applies commitlint's
+  # Conventional Commits rules. check-pii rejects personal details in the staged diff and the commit
+  # message, with the patterns in ~/.config/check-pii/patterns. This profile README names its owner
+  # by design, so check-pii-files (by hand: `prek run --stage manual check-pii-files --all-files`)
+  # is expected to report those lines.
+  - repo: https://github.com/dconneely/hooks
+    rev: 90f15f65c8512bd171b175e109eb4f1cf1fba558 # frozen: v0.4.0
+    hooks:
+      - id: lint-commit-msg
+      - id: format-markdown
+      - id: lint-markdown
+      - &check-pii
+        id: check-pii
+      - <<: *check-pii
+        id: check-pii-msg
+      - <<: *check-pii
+        id: check-pii-files
+      - <<: *check-pii
+        id: check-pii-history
+
+  # Staged changes only. Needs gitleaks on PATH (`scoop install gitleaks`).
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Gitleaks (secret scanning)
+        language: system
+        entry: gitleaks git --pre-commit --staged --redact -v
+        pass_filenames: false
