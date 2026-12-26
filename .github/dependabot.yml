@@ -1,0 +1,12 @@
+# Keeps the hook repositories in .pre-commit-config.yaml current. Dependabot updates each pinned
+# commit together with its `# frozen:` version comment. The seven-day cooldown leaves a new release
+# public for a week before a pull request adopts it.
+version: 2
+updates:
+  # CI doesn't run the hooks, so run `prek run --all-files` on the branch before merging
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
